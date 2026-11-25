@@ -218,3 +218,32 @@ pre.code .k { color: var(--kw); font-weight: 600; } pre.code .s { color: var(--s
 .filter-row .btn.on { background: var(--accent-soft); border-color: var(--accent); }
 .task.is-solved.hide-solved { display: none; }
 .toast { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 8px; font-size: 14px; z-index: 50; max-width: 360px; }
+
+/* ---- v3: сложность, повторение, собеседование, статистика ---- */
+.lvl-chip { font-size: 12px; letter-spacing: 1px; color: var(--muted); white-space: nowrap; font-weight: 600; }
+.lvl-chip.lv1 { color: #B58A1D; } .lvl-chip.lv2 { color: #C8691C; } .lvl-chip.lv3 { color: #C2362B; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lvl-chip.lv1 { color: #E2BD5A; } :root:not([data-theme="light"]) .lvl-chip.lv2 { color: #F09A55; } :root:not([data-theme="light"]) .lvl-chip.lv3 { color: #F27B70; } }
+.lvf small { color: var(--muted); font-weight: 400; }
+.chk { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); cursor: pointer; }
+.chk input { accent-color: var(--accent); }
+.badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--mark); color: #fff; font-size: 11px; font-weight: 700; text-align: center; line-height: 18px; }
+.side-links { display: grid; gap: 2px; padding: 0 8px 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.side-links a { padding: 6px 12px; border-radius: 6px; text-decoration: none; color: var(--ink); font-size: 14px; }
+.side-links a:hover { background: var(--sunk); }
+.task-head .src { display: block; font-size: 12px; font-weight: 400; color: var(--muted); text-decoration: none; }
+.lvl-bars { display: grid; gap: 6px; margin: 16px 0 4px; max-width: 460px; }
+.lvl-bars > div { display: grid; grid-template-columns: 44px minmax(0, 1fr) 80px; gap: 10px; align-items: center; font-size: 13px; }
+.lb-track { height: 8px; background: var(--sunk); border-radius: 4px; overflow: hidden; }
+.lb-track i { display: block; height: 100%; background: var(--ok); }
+.lb-num { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.exam-bar { position: sticky; top: calc(52px + env(safe-area-inset-top, 0px)); z-index: 5; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; }
+.exam-bar .timer { font-family: var(--f-mono); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.exam-bar .timer.low { color: var(--bad); }
+.exam-bar .btn { margin-left: auto; }
+.exam-role { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mark); font-weight: 600; margin: 18px 0 6px; }
+.sec-h { font-family: var(--f-display); font-weight: 500; font-size: 19px; margin: 30px 0 10px; }
+.activity { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; align-items: end; height: 90px; border-bottom: 1px solid var(--line); }
+.activity i { display: block; background: var(--accent); border-radius: 2px 2px 0 0; min-height: 2px; }
+.activity i.zero { background: var(--line); }
+details.pg { margin-top: 10px; }
+details.pg summary { cursor: pointer; font-size: 14px; color: var(--accent); }
