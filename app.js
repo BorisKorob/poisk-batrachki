@@ -75,7 +75,16 @@ const Store = {
       ks.forEach((k) => (upd[part][k] = this[part][k] == null ? del : this[part][k]));
     }
     this._dirty = { code: {}, review: {}, fails: {}, interviews: {} };
-    if (any) this.pref.set(upd, { merge: true }).catch(() => toast('Не удалось сохранить черновики в облаке.'));
+    if (any) {
+      const ref = this.pref;
+      ref.set(upd, { merge: true }).catch(() => {
+        if (this.pref !== ref) return;
+        for (const [part, changes] of Object.entries(upd)) {
+          for (const key of Object.keys(changes)) this._dirty[part][key] = true;
+        }
+        toast('Облако недоступно. Повторим сохранение при следующем изменении или переходе.');
+      });
+    }
   },
   markSolved(key) {
     if (this.solved[key]) return false;
@@ -90,7 +99,7 @@ const Store = {
   reviewDone(key) {
     const r = this.review[key] || { s: 0 };
     const s = r.s + 1;
-    this.review[key] = s >= REVIEW_DAYS.length ? { s, d: null, done: Date.now() } : { s, d: Date.now() + REVIEW_DAYS[s] * DAY };
+    this.review[key] = s >= REVIEW_DAYS.length ? { s, d: null, done: Date.now() } : { s, d: Math.max(Date.now() + DAY, (Number(this.solved[key]) || Date.now()) + REVIEW_DAYS[s] * DAY) };
     this._mark('review', key);
   },
   fail(key) { this.fails[key] = (this.fails[key] || 0) + 1; this._mark('fails', key); },

@@ -244,14 +244,14 @@ JOIN orders o ON o.order_id = oi.order_id AND o.status = 'delivered'
 JOIN products p ON p.product_id = oi.product_id
 GROUP BY p.category
 ORDER BY buyers DESC, p.category;`, true)),
-  lv(2, sql('Уснувшие товары', md`Товары, у которых последняя доставленная продажа была раньше 2025-06-15.`,
+  lv(2, sql('Уснувшие товары', md`Товары, у которых последняя доставленная продажа была раньше 2025-07-31.`,
     md`SELECT p.name, MAX(o.order_date) AS last_sale
 FROM products p
 JOIN order_items oi ON oi.product_id = p.product_id
 JOIN orders o ON o.order_id = oi.order_id AND o.status = 'delivered'
 GROUP BY p.product_id, p.name
-HAVING MAX(o.order_date) < '2025-06-15'
-ORDER BY last_sale, p.name;`, true, { text: md`Выведите товары, у которых **последняя** доставленная продажа была раньше 2025-06-15 (то есть «уснувшие» товары). Столбцы: ‹name›, ‹last_sale›. Сортировка по ‹last_sale›, затем по названию.` })),
+HAVING MAX(o.order_date) < '2025-07-31'
+ORDER BY last_sale, p.name;`, true, { text: md`Выведите товары, у которых **последняя** доставленная продажа была раньше 2025-07-31 (то есть «уснувшие» товары). Столбцы: ‹name›, ‹last_sale›. Сортировка по ‹last_sale›, затем по названию.` })),
 ]);
 addHard('sql2', [
   lv(3, sql('Медиана без MEDIAN', md`В SQLite нет функции медианы. Посчитайте медиану суммы **доставленного** заказа по каждому городу с помощью оконных функций (для чётного числа заказов — среднее двух центральных). Столбцы: ‹city›, ‹median_amount› (2 знака). Сортировка по городу.`,
