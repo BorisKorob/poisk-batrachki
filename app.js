@@ -825,6 +825,16 @@ function viewLesson(l) {
         '<details class="callout"><summary>Показать разбор</summary>' + mdRender(answer) + '</details>',
     });
   }
+  if (l.toolGuides?.length) {
+    steps.unshift({
+      title: 'Подготовка · установка и запуск',
+      html: '<h2>Подготовка к уроку</h2><p>Откройте инструкции к инструментам, с которыми работаете впервые.</p>' +
+        l.toolGuides.map(({ name, instructions, url }) =>
+          '<details class="tool-guide"><summary>' + esc(name) + '</summary>' + mdRender(instructions) +
+          '<p><a href="' + esc(url) + '" target="_blank" rel="noopener">Официальная инструкция</a></p></details>'
+        ).join(''),
+    });
+  }
   const ordered = [...lt].sort((a, b) =>
     levelOf(a) - levelOf(b) || Number(Boolean(b.lessonPractice)) - Number(Boolean(a.lessonPractice)));
   steps.push(...ordered.map(t => ({
@@ -834,7 +844,7 @@ function viewLesson(l) {
   if (lt.length) steps.push({ title: 'Все задачи урока', all: true });
   if (!steps.length) steps.push({ title: l.title, html: '' });
   const select = $('#lessonStep');
-  const savedSteps = ls.get('pb-lesson-steps', {});
+  const savedSteps = ls.get('pb-lesson-steps-with-setup', {});
   select.innerHTML = steps.map((step, i) => '<option value="' + i + '">' + (i + 1) + '. ' + esc(step.title) + '</option>').join('');
   const apply = () => {
     const step = steps[Number(select.value)];
@@ -854,10 +864,12 @@ function viewLesson(l) {
     });
     $('#emptyNote').hidden = !step.all || shown > 0;
   };
-  select.selectedIndex = Math.min(savedSteps[l.key] || 0, steps.length - 1);
+  const previousStep = ls.get('pb-lesson-steps', {})[l.key];
+  const savedIndex = savedSteps[l.key] ?? (previousStep == null ? 0 : previousStep + Number(Boolean(l.toolGuides?.length)));
+  select.selectedIndex = Math.min(savedIndex, steps.length - 1);
   select.onchange = () => {
     savedSteps[l.key] = select.selectedIndex;
-    ls.set('pb-lesson-steps', savedSteps);
+    ls.set('pb-lesson-steps-with-setup', savedSteps);
     apply();
   };
   $('#stepBack').onclick = () => { select.selectedIndex--; select.onchange(); };
