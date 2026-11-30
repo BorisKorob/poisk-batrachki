@@ -776,7 +776,11 @@ function viewLesson(l) {
   const prev = tl[idx - 1], next = tl[idx + 1];
   const cnt = [0, 1, 2, 3].map((v) => lt.filter((t) => levelOf(t) === v).length);
   $('#view').innerHTML = `<div class="crumb">${esc(track.title)} · модуль ${modNum(l.mod)} «${esc(l.mod.title)}» · урок ${l.n} из ${l.mod.lessons.length}</div>
-    <h1>${esc(l.title)}</h1><div class="md">${mdRender(l.theory)}</div>
+    <h1>${esc(l.title)}</h1>
+    ${l.mod.prerequisite ? '<p class="res-note">Повторить основы: <a href="#' + l.mod.prerequisite.lessons[0].key + '">' + esc(l.mod.prerequisite.title) + '</a></p>' : ''}
+    ${l.files?.length ? '<div class="filter-row"><strong>Файлы урока</strong> ' + l.files.map(name => '<a class="btn" download href="practice/' + encodeURIComponent(name) + '">' + esc(name) + '</a>').join(' ') + '</div>' : ''}
+    <div class="md">${mdRender(l.theory)}</div>
+    ${l.vocabulary?.length ? '<details class="md"><summary>Разобрать термины урока (' + l.vocabulary.length + ')</summary><dl>' + l.vocabulary.map(([term, meaning]) => '<dt><b>' + esc(term) + '</b></dt><dd>' + esc(meaning) + '</dd>').join('') + '</dl></details>' : ''}
     ${lt.length ? `<div class="tasks-h"><h2>Практика</h2><span>${solvedIn(lt)} из ${lt.length} решено</span></div>
       <div class="filter-row" style="margin-bottom:8px">${['all', 0, 1, 2, 3].map((v) => (v === 'all' || cnt[v]) ? `<button class="btn lvf ${String(levelFilter) === String(v) ? 'on' : ''}" data-lv="${v}">${v === 'all' ? 'Все' : starStr(v)}${v === 'all' ? '' : ` <small>${cnt[v]}</small>`}</button>` : '').join('')}</div>
       <div class="filter-row" style="margin-bottom:14px"><label class="chk"><input type="checkbox" id="fOpen" ${hideSolved ? 'checked' : ''}> только нерешённые</label></div>
@@ -805,7 +809,7 @@ function viewHome() {
   const tot = ALL.length;
   $('#view').innerHTML = `<section class="hero"><div class="eyebrow">${TR.length} трека · ${plural(tot, PT)} с автопроверкой</div>
     <h1>Поиск батрачки</h1>
-    <p class="lead">Тренажёр для подготовки к работе: теория и задачи с проверкой прямо в браузере. SQL выполняется в SQLite, Python — в настоящем интерпретаторе с pandas, SciPy, statsmodels, scikit-learn и matplotlib. Общие модули (Python, SQL, статистика) засчитываются во всех треках.</p>
+    <p class="lead">Выберите профессию и начните с первой таблицы. Разбирайте примеры, пишите SQL и Python в браузере и собирайте отчёты в Excel и BI-инструментах. Прогресс общих уроков засчитывается во всех треках.</p>
     <div class="stats"><div><b>${solvedIn(ALL)}</b><span>решено</span></div><div><b>${Store.points()}</b><span>очков</span></div><div><b>${Store.dueReviews().length}</b><span>на повтор</span></div></div>
     <div class="actions" style="margin-top:14px"><a class="btn" href="#interview" style="text-decoration:none">Пробное собеседование</a><a class="btn" href="#review" style="text-decoration:none">Повторение</a><a class="btn" href="#stats" style="text-decoration:none">Моя статистика</a></div></section>
     <div class="tracks">${TR.map((t) => { const s = solvedIn(t.tasks); return `<a class="track-card" href="#track-${t.id}"><span class="tk">Трек</span><b>${esc(t.title)}</b><p>${esc(t.short)}</p><div class="meta">${plural(t.mods.length, PM)} · ${plural(t.tasks.length, PT)} · решено ${s}</div><div class="mini"><i style="width:${t.tasks.length ? (100 * s) / t.tasks.length : 0}%"></i></div></a>`; }).join('')}</div>
@@ -826,13 +830,12 @@ function viewTrack(t) {
     <div class="stats"><div><b>${s}</b><span>решено</span></div><div><b>${t.tasks.filter((x) => x.type === 'sql').length}</b><span>SQL</span></div><div><b>${t.tasks.filter((x) => x.type === 'py').length}</b><span>Python</span></div><div><b>${t.tasks.filter((x) => !['sql', 'py'].includes(x.type)).length}</b><span>тестов и расчётов</span></div></div>
     ${levelBars(t.tasks)}
     <div class="actions" style="margin-top:14px"><a class="btn primary" href="#${firstOpen.key}" style="text-decoration:none">${s ? 'Продолжить' : 'Начать'}</a><a class="btn" href="#interview" style="text-decoration:none">Пробное собеседование</a></div></section>
-    <div class="md">${mdRender(M.intro || '')}</div>
+    <details class="md"><summary>Навыки и требования вакансий</summary><div>${mdRender(M.intro || '')}</div>
     ${M.demand ? `<div class="demand">${M.demand.map((d) => `<div class="demand-row"><span>${esc(d[0])}</span><div class="track"><i style="width:${d[1]}%"></i></div><span class="lvl">${esc(d[2])}</span></div>`).join('')}</div>` : ''}
-    <div class="md">${mdRender(M.after || '')}</div>
+    <div>${mdRender(M.sources_md || '')}</div></details>
     <h2 style="font-family:var(--f-display);font-weight:500;font-size:21px;margin:34px 0 4px">Модули</h2>
     <div class="grid-mods">${t.mods.map((m) => { const mt = m.lessons.flatMap((l) => l.tasks); const ms = solvedIn(mt); return `<a class="card-mod" href="#${m.lessons[0].key}"><span class="n">Модуль ${String(modNum(m, t)).padStart(2, '0')} · ${m.lessons.length} ур. · ${plural(mt.length, PT)}</span><b>${esc(m.title)}</b><p>${esc(m.short)}</p><div class="mini"><i style="width:${mt.length ? (100 * ms) / mt.length : 0}%"></i></div></a>`; }).join('')}</div>
-    ${M.plan ? `<h2 style="font-family:var(--f-display);font-weight:500;font-size:21px;margin:34px 0 10px">План</h2><div class="plan">${M.plan.map((p) => `<div><b>${esc(p[0])}</b><span>${inline(p[1])}</span></div>`).join('')}</div>` : ''}
-    <div class="md">${mdRender(M.sources_md || '')}</div>`;
+    `;
 }
 
 /* ================= повторение ================= */

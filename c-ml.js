@@ -460,16 +460,8 @@ same_df(report, e, 'report')`,
 - Ссылки на GitHub и дашборды.
 - Под каждую вакансию подсвечивайте релевантный опыт её же словами.
 
-## Стек, который стоит освоить следом
-| Инструмент | Зачем |
-|---|---|
-| PostgreSQL / ClickHouse | реальные СУБД, отличия от SQLite: ‹DATE_TRUNC›, ‹FILTER›, массивы, ‹uniqExact› |
-| Jupyter + git | рабочая среда и контроль версий |
-| DataLens / Superset | дашборды |
-| Airflow, dbt | автоматизация расчётов и витрин (часто в middle+) |
-| statsmodels | регрессии со статистиками, тесты, мощность |
-| CatBoost | бустинг на табличных данных |
-
+## Что показать в портфолио
+Приложите учебную книгу Excel с формулами и сводной, файл BI-отчёта и README с проверкой итогов. В модуле «Рабочий процесс аналитика» вы сохраните расчёт в Git, повторите его в Jupyter, запустите DAG в Airflow и построите SQL-витрину в dbt. В модуле «От данных до решения» соберите самостоятельный отчёт и объясните, какие данные ещё нужны заказчику.
 ## Полезные ресурсы
 - [SQL-тренажёр SQL Academy](https://sql-academy.org/ru/trainer), [LeetCode Database](https://leetcode.com/problemset/database/)
 - [Документация pandas: 10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html)

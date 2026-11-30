@@ -1,0 +1,9 @@
+id,date,region,sku,qty,price,status
+1,2026-01-05,North,A,2,100,paid
+2,2026-01-10,South,B,1,300,paid
+3,2026-01-15,North,B,2,300,cancelled
+4,2026-01-22,South,A,3,100,paid
+5,2026-02-04,North,A,1,100,paid
+6,2026-02-08,North,B,2,300,paid
+7,2026-02-14,South,B,1,300,cancelled
+8,2026-02-20,South,A,2,100,paid
