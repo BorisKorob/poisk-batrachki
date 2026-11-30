@@ -216,6 +216,22 @@ pre.code .k { color: var(--kw); font-weight: 600; } pre.code .s { color: var(--s
 .plots img { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .filter-row .btn.on { background: var(--accent-soft); border-color: var(--accent); }
+.lesson-steps {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.lesson-steps label { display: grid; gap: 4px; flex: 1 1 240px; min-width: 0; }
+.lesson-steps select { width: 100%; padding: 7px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.lesson-reading > :first-child { margin-top: 0; }
+.lesson-reading summary { cursor: pointer; }
 .task.is-solved.hide-solved { display: none; }
 .toast { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 8px; font-size: 14px; z-index: 50; max-width: 360px; }
 

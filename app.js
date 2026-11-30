@@ -771,6 +771,23 @@ function renderSide(activeKey) {
 }
 let hideSolved = ls.get('pb-hide-solved', false);
 let levelFilter = ls.get('pb-level', 'all');
+
+function lessonTheorySteps(theory) {
+  const template = document.createElement('template');
+  template.innerHTML = mdRender(theory);
+  const steps = [];
+  for (const block of template.content.children) {
+    const heading = block.matches('h2, h3');
+    let step = steps.at(-1);
+    if (!step || (heading && step.blocks.length > 1)) {
+      step = { title: heading ? block.textContent : 'С чего начать', blocks: [] };
+      steps.push(step);
+    }
+    step.blocks.push(block.outerHTML);
+  }
+  return steps;
+}
+
 function viewLesson(l) {
   const lt = l.tasks; const tl = track.lessons; const idx = tl.indexOf(l);
   const prev = tl[idx - 1], next = tl[idx + 1];
@@ -779,22 +796,68 @@ function viewLesson(l) {
     <h1>${esc(l.title)}</h1>
     ${l.mod.prerequisite ? '<p class="res-note">Повторить основы: <a href="#' + l.mod.prerequisite.lessons[0].key + '">' + esc(l.mod.prerequisite.title) + '</a></p>' : ''}
     ${l.files?.length ? '<div class="filter-row"><strong>Файлы урока</strong> ' + l.files.map(name => '<a class="btn" download href="practice/' + encodeURIComponent(name) + '">' + esc(name) + '</a>').join(' ') + '</div>' : ''}
-    <div class="md">${mdRender(l.theory)}</div>
+    <div class="lesson-steps" aria-label="Шаги урока">
+      <label>Шаг урока <select id="lessonStep"></select></label>
+      <div class="filter-row">
+        <button type="button" class="btn" id="stepBack">← Предыдущий шаг</button>
+        <button type="button" class="btn primary" id="stepNext">Следующий шаг →</button>
+      </div>
+    </div>
+    <section class="md lesson-reading" id="lessonReading" aria-label="Материал шага"></section>
     ${l.vocabulary?.length ? '<details class="md"><summary>Разобрать термины урока (' + l.vocabulary.length + ')</summary><dl>' + l.vocabulary.map(([term, meaning]) => '<dt><b>' + esc(term) + '</b></dt><dd>' + esc(meaning) + '</dd>').join('') + '</dl></details>' : ''}
-    ${lt.length ? `<div class="tasks-h"><h2>Практика</h2><span>${solvedIn(lt)} из ${lt.length} решено</span></div>
+    ${lt.length ? `<section id="lessonPractice"><div class="tasks-h"><h2>Практика</h2><span>${solvedIn(lt)} из ${lt.length} решено</span></div>
+      <div id="practiceFilters">
       <div class="filter-row" style="margin-bottom:8px">${['all', 0, 1, 2, 3].map((v) => (v === 'all' || cnt[v]) ? `<button class="btn lvf ${String(levelFilter) === String(v) ? 'on' : ''}" data-lv="${v}">${v === 'all' ? 'Все' : starStr(v)}${v === 'all' ? '' : ` <small>${cnt[v]}</small>`}</button>` : '').join('')}</div>
       <div class="filter-row" style="margin-bottom:14px"><label class="chk"><input type="checkbox" id="fOpen" ${hideSolved ? 'checked' : ''}> только нерешённые</label></div>
-      <div id="taskList">${lt.map((t) => taskCard(t)).join('')}</div><p id="emptyNote" class="res-note" hidden>Под фильтр не попало ни одной задачи.</p>` : ''}
+      </div><div id="taskList">${lt.map((t) => taskCard(t)).join('')}</div><p id="emptyNote" class="res-note" hidden>Под фильтр не попало ни одной задачи.</p></section>` : ''}
     <nav class="pager">${prev ? `<a href="#${prev.key}"><small>← Назад</small>${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a class="next" href="#${next.key}"><small>Дальше →</small>${esc(next.title)}</a>` : ''}</nav>`;
-  document.querySelectorAll('.task').forEach((c) => bindTask(c));
+  const cards = [...document.querySelectorAll('#taskList .task')];
+  cards.forEach((card) => bindTask(card));
+  const steps = lessonTheorySteps(l.theory).map(({ title, blocks }) => ({
+    title: 'Теория · ' + title, html: blocks.join(''),
+  }));
+  if (l.workedExample) {
+    const { example, question, answer } = l.workedExample;
+    steps.unshift({
+      title: 'Разобранный пример',
+      html: '<h2>Разобранный пример</h2>' + mdRender(example) +
+        '<p><b>Теперь попробуйте сами.</b> ' + inline(question) + '</p>' +
+        '<details class="callout"><summary>Показать разбор</summary>' + mdRender(answer) + '</details>',
+    });
+  }
+  const ordered = [...lt].sort((a, b) => levelOf(a) - levelOf(b));
+  steps.push(...ordered.map(t => ({ title: starStr(levelOf(t)) + ' · ' + t.title, key: t.key })));
+  if (lt.length) steps.push({ title: 'Все задачи урока', all: true });
+  if (!steps.length) steps.push({ title: l.title, html: '' });
+  const select = $('#lessonStep');
+  const savedSteps = ls.get('pb-lesson-steps', {});
+  select.innerHTML = steps.map((step, i) => '<option value="' + i + '">' + (i + 1) + '. ' + esc(step.title) + '</option>').join('');
   const apply = () => {
+    const step = steps[Number(select.value)];
+    $('#lessonReading').hidden = step.html === undefined;
+    $('#lessonReading').innerHTML = step.html || '';
+    $('#stepBack').disabled = Number(select.value) === 0;
+    $('#stepNext').disabled = Number(select.value) === steps.length - 1;
+    if (!lt.length) return;
+    $('#lessonPractice').hidden = !(step.key || step.all);
+    $('#practiceFilters').hidden = !step.all;
     let shown = 0;
-    document.querySelectorAll('#taskList .task').forEach((c) => {
-      const hide = (hideSolved && c.classList.contains('is-solved')) || (levelFilter !== 'all' && c.dataset.level !== String(levelFilter));
+    cards.forEach((c) => {
+      const hide = step.all
+        ? (hideSolved && c.classList.contains('is-solved')) || (levelFilter !== 'all' && c.dataset.level !== String(levelFilter))
+        : c.dataset.key !== step.key;
       c.hidden = hide; if (!hide) shown++;
     });
-    const en = $('#emptyNote'); if (en) en.hidden = shown > 0;
+    $('#emptyNote').hidden = !step.all || shown > 0;
   };
+  select.selectedIndex = Math.min(savedSteps[l.key] || 0, steps.length - 1);
+  select.onchange = () => {
+    savedSteps[l.key] = select.selectedIndex;
+    ls.set('pb-lesson-steps', savedSteps);
+    apply();
+  };
+  $('#stepBack').onclick = () => { select.selectedIndex--; select.onchange(); };
+  $('#stepNext').onclick = () => { select.selectedIndex++; select.onchange(); };
   apply();
   document.querySelectorAll('.lvf').forEach((b) => (b.onclick = () => {
     levelFilter = b.dataset.lv === 'all' ? 'all' : +b.dataset.lv; ls.set('pb-level', levelFilter);
