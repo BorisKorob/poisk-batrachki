@@ -825,8 +825,12 @@ function viewLesson(l) {
         '<details class="callout"><summary>Показать разбор</summary>' + mdRender(answer) + '</details>',
     });
   }
-  const ordered = [...lt].sort((a, b) => levelOf(a) - levelOf(b));
-  steps.push(...ordered.map(t => ({ title: starStr(levelOf(t)) + ' · ' + t.title, key: t.key })));
+  const ordered = [...lt].sort((a, b) =>
+    levelOf(a) - levelOf(b) || Number(Boolean(b.lessonPractice)) - Number(Boolean(a.lessonPractice)));
+  steps.push(...ordered.map(t => ({
+    title: (t.lessonPractice ? 'Закрепление · ' : '') + starStr(levelOf(t)) + ' · ' + t.title,
+    key: t.key,
+  })));
   if (lt.length) steps.push({ title: 'Все задачи урока', all: true });
   if (!steps.length) steps.push({ title: l.title, html: '' });
   const select = $('#lessonStep');
